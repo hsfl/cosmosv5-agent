@@ -1809,11 +1809,16 @@ int32_t State::Init(string name, double idt, string stype, Propagator::Type ptyp
     currentinfo.agent0.name = "sim";
 
     // The node file, when there is one, names the body to generate; the stype
-    // argument is only a fallback for nodes with no file (or none in it).
+    // argument is only a fallback for nodes with no file (or none in it), and
+    // Structure::DefaultStype() the fallback when neither names one.
     string filestype = json_node_payload_stype(overlay);
     if (!filestype.empty())
     {
         stype = filestype;
+    }
+    if (stype.empty())
+    {
+        stype = Structure::DefaultStype();
     }
     currentinfo.node.stype = stype;
 

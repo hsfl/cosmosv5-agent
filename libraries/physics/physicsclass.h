@@ -122,6 +122,11 @@ namespace Cosmos
 
             }
 
+            //! Body generated for a node whose file names no stype (and none
+            //! was passed): the default for State::Init, the simulator, and
+            //! tools that build nodes the same way (DMT, MOST, SOST).
+            static string DefaultStype() { return "HEX65W80H"; }
+
             int32_t Setup(string stype);
             int32_t Setup(Type type);
             int32_t add_hex(double width=30, double height=30, ExternalPanelType type=NoPanel);
