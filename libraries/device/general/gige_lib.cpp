@@ -398,7 +398,7 @@ the CCP register and closing all sockets.
                 uint16to(++handle.req_id,(uint8_t *)&handle.creg.req_id,ByteOrder::BIGENDIAN);
 
                 //        if ((nbytes=sendto(tchan.cudp,(char *)handle.cbyte,8,0,(struct sockaddr *)&tchan.caddr,sizeof(tchan.caddr))) < 0)
-                if ((nbytes=sendto(tchan.cudp, handle.cbyte, 8, 0, (struct sockaddr *)&tchan.baddr, sizeof(struct sockaddr_in))) < 0)
+                if ((nbytes=sendto(tchan.cudp, (char *)handle.cbyte, 8, 0, (struct sockaddr *)&tchan.baddr, sizeof(struct sockaddr_in))) < 0)
                 {
                     continue;
                 }
@@ -756,7 +756,7 @@ the CCP register and closing all sockets.
             ElapsedTime bt;
             while (handle->ptrun)
             {
-                if ((iretn=recvfrom(handle->stream.cudp, handle->bufferin.data() ,handle->bestsize, 0, static_cast<struct sockaddr *>(nullptr),static_cast<socklen_t *>(nullptr))) > 0)
+                if ((iretn=recvfrom(handle->stream.cudp, (char *)handle->bufferin.data(), handle->bestsize, 0, static_cast<struct sockaddr *>(nullptr),static_cast<socklen_t *>(nullptr))) > 0)
                 {
                     handle->ptmutex.lock();
                     handle->ptqueue.push_back(handle->bufferin);
@@ -791,7 +791,7 @@ the CCP register and closing all sockets.
 
             // Flush network buffer
 //            int32_t nbytes;
-//            while ((nbytes=recvfrom(handle->stream.cudp, handle->bufferin.data() ,handle->bestsize, 0, static_cast<struct sockaddr *>(nullptr),static_cast<socklen_t *>(nullptr))) > 0)
+//            while ((nbytes=recvfrom(handle->stream.cudp, (char *)handle->bufferin.data(), handle->bestsize, 0, static_cast<struct sockaddr *>(nullptr),static_cast<socklen_t *>(nullptr))) > 0)
 //            {
 //                tbytes += nbytes;
 //            }
