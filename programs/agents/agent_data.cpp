@@ -120,7 +120,7 @@ for (i=0; i<nodes.size(); ++i)
 	{
 #if defined(COSMOS_WIN_OS)
 	char command_line[100];
-    sprintf(command_line, "agent_node %s", (const char*)nodes[i].node.name);
+    snprintf(command_line, sizeof(command_line), "agent_node %s", nodes[i].node.name.c_str());
 
     STARTUPINFOA si;
 	PROCESS_INFORMATION pi;
@@ -132,7 +132,7 @@ for (i=0; i<nodes.size(); ++i)
         // command_line and si are narrow (char / STARTUPINFOA): ANSI API on every compiler
         if (CreateProcessA(NULL, command_line, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi))
 	{
-        strcpy(tempagent.beat.node, nodes[i].node.name);
+        tempagent.beat.node = nodes[i].node.name;
 		tempagent.pid = pi.dwProcessId;
         agents.push_back(tempagent);
 		CloseHandle( pi.hProcess );

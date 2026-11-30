@@ -32,6 +32,7 @@
 #include "agent/agentclass.h"
 #include "physics/physicslib.h"
 #include "math/mathlib.h"
+#include <sys/stat.h>
 
 static Agent *agent;
 static string nodename;

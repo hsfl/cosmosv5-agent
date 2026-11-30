@@ -187,7 +187,16 @@ int main(int argc, char *argv[])
             thetime = utc2unixseconds(mjd);
             struct tm *mytm;
             mytm = localtime(&thetime);
+#if defined(COSMOS_WIN_OS)
+            {
+                // No tm_gmtoff on Windows: local offset = time - mktime(UTC breakdown read as local)
+                struct tm utctm = *gmtime(&thetime);
+                utctm.tm_isdst = mytm->tm_isdst;
+                mjd += difftime(thetime, mktime(&utctm)) / 86400.;
+            }
+#else
             mjd += mytm->tm_gmtoff / 86400.;
+#endif
             break;
             //        case 1:
             //            thetime = utc2unixseconds(currentmjd());

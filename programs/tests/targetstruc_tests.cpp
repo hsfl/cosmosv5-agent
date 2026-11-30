@@ -4,6 +4,8 @@
 #include "support/jsonlib.h"
 #include <cstdio>
 #include <fstream>
+#include <filesystem>
+#include <random>
 
 // Exercises the target and realm "shortcuts" (jsonlib.h), realm node discovery
 // and ground-station-as-node target synthesis against a throwaway realm:
@@ -21,7 +23,7 @@ static void check(bool ok, const string &what)
     if (!ok) { ++failures; }
 }
 
-static bool near(double a, double b, double tol=1e-9)
+static bool approx(double a, double b, double tol=1e-9)
 {
     return fabs(a - b) <= tol;
 }
@@ -45,8 +47,17 @@ static string node_file(const string &name, int type)
 int main(int argc, char *argv[])
 {
     // Throwaway realm tree
-    char tmpl[] = "/tmp/targetstruc_tests_XXXXXX";
-    string root = mkdtemp(tmpl);
+    // (std::filesystem: mkdtemp and /tmp don't exist on Windows)
+    string root;
+    {
+        std::random_device rd;
+        std::filesystem::path dir;
+        do
+        {
+            dir = std::filesystem::temp_directory_path() / ("targetstruc_tests_" + std::to_string(rd()));
+        } while (!std::filesystem::create_directory(dir));
+        root = dir.generic_string();
+    }
     string realm = "testrealm";
     string realmdir = root + "/" + realm;
     COSMOS_MKDIR(realmdir.c_str(), 00777);
@@ -67,15 +78,15 @@ int main(int argc, char *argv[])
     json11::Json payload = json11::Json::parse("{\"name\":\"Faustini\",\"type\":5,\"body\":\"moon\",\"lat\":-87.2,\"lon\":85.0,\"h\":0,\"radius\":2100}", error);
     check(json_target_payload_load(moon, payload) == 0, "target payload loads");
     check(moon.loc.pos.extra.closest == COSMOS_MOON, "moon target is on the Moon");
-    check(near(moon.loc.pos.selg.s.lat, RADOF(-87.2)), "moon target latitude (selg)");
-    check(near(moon.size.lat, 2100. / RMOONM), "moon target size uses lunar radius");
+    check(approx(moon.loc.pos.selg.s.lat, RADOF(-87.2)), "moon target latitude (selg)");
+    check(approx(moon.size.lat, 2100. / RMOONM), "moon target size uses lunar radius");
     json11::Json out = json_target_payload(moon);
     check(out["jtype"].string_value() == "target", "target payload is tagged jtype:target");
     targetstruc back;
     check(json_target_payload_load(back, out) == 0, "target payload reloads its own output");
     check(back.name == "Faustini" && back.type == 5, "target name/type round trip");
-    check(near(back.loc.pos.selg.s.lat, moon.loc.pos.selg.s.lat) && near(back.loc.pos.selg.s.lon, moon.loc.pos.selg.s.lon), "target position round trip");
-    check(near(back.area, moon.area, 1e-3), "target area round trip");
+    check(approx(back.loc.pos.selg.s.lat, moon.loc.pos.selg.s.lat) && approx(back.loc.pos.selg.s.lon, moon.loc.pos.selg.s.lon), "target position round trip");
+    check(approx(back.area, moon.area, 1e-3), "target area round trip");
 
     // Realm node discovery
     vector<nodestruc> nodes;
@@ -86,7 +97,7 @@ int main(int argc, char *argv[])
     // Realm load: targets.json
     cosmosstruc *cinfo = json_init(realm);
     check(json_setup_realm(realm, cinfo) == 2, "json_setup_realm loads 2 targets");
-    check(cinfo->target.size() == 2 && cinfo->target[1].name == "Ewa" && near(cinfo->target[1].min, RADOF(10.), 1e-6), "earth target minel");
+    check(cinfo->target.size() == 2 && cinfo->target[1].name == "Ewa" && approx(cinfo->target[1].min, RADOF(10.), 1e-6), "earth target minel");
 
     // Simulator: targets.json plus ground station nodes
     Physics::Simulator sim;

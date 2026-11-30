@@ -106,7 +106,7 @@ int main(int argc, char *argv[])
         sendto(chan.cudp, (const char *)buf3, len3+3, 0, (struct sockaddr *)&chan.caddr, sizeof(struct sockaddr_in));
 
         printf("[%s]\n", &buf3[3]);
-        recvfrom(chanin.cudp, &buf3[3], AGENTMAXBUFFER, 0, static_cast<struct sockaddr *>(nullptr), static_cast<socklen_t *>(nullptr));
+        recvfrom(chanin.cudp, (char *)&buf3[3], AGENTMAXBUFFER, 0, static_cast<struct sockaddr *>(nullptr), static_cast<socklen_t *>(nullptr));
         printf("[%s]\n", buf3);
         lsleep = 1*1000000;
         COSMOS_USLEEP(lsleep);
